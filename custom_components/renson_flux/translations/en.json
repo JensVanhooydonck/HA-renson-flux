@@ -11,11 +11,55 @@
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect. Check IP or Key.",
+      "cannot_connect": "Failed to connect. Check the IP address.",
+      "invalid_auth": "The unit rejected the API key.",
       "unknown": "Unexpected error"
     },
     "abort": {
       "already_configured": "Device is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "co2": {
+        "name": "CO2 level",
+        "state": { "low": "Low", "medium": "Medium", "high": "High" }
+      },
+      "voc": {
+        "name": "VOC level",
+        "state": { "low": "Low", "medium": "Medium", "high": "High" }
+      },
+      "humidity": {
+        "name": "Humidity level",
+        "state": {
+          "too_low": "Too low",
+          "medium_low": "Medium low",
+          "normal": "Normal",
+          "medium_high": "Medium high",
+          "too_high": "Too high"
+        }
+      },
+      "active_mode": {
+        "name": "Active mode",
+        "state": {
+          "automatic": "Automatic",
+          "manual": "Manual",
+          "minimum": "Minimum",
+          "maximum": "Maximum"
+        }
+      },
+      "breeze": {
+        "name": "Breeze status",
+        "state": { "active": "Active", "off": "Off" }
+      },
+      "fan_speed": { "name": "Fan speed" },
+      "lower_limit": { "name": "Lower limit" },
+      "upper_limit": { "name": "Upper limit" }
+    },
+    "binary_sensor": {
+      "operational": { "name": "Operational" },
+      "error": { "name": "Error" },
+      "filter_warning": { "name": "Filter warning" }
     }
   }
 }

@@ -44,10 +44,27 @@ set_minimum:
           unit_of_measurement: "min"
           mode: box
 
+set_maximum:
+  name: Set Renson Maximum
+  description: Sets the Renson unit to its upper ventilation limit.
+  fields:
+    timer:
+      name: Duration (minutes)
+      description: How long the maximum mode should last.
+      example: 30
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 240
+          step: 1
+          unit_of_measurement: "min"
+          mode: box
+
 set_auto:
   name: Reset Renson to Auto
   description: Cancels any active timers and returns the unit to automatic demand management.
-  
+
 set_sleep:
   name: Set Renson Sleep
   description: Sets the Renson unit to a specific speed for up to 12 hours by automatically refreshing the command in the background (bypasses Renson's 120-minute limit).

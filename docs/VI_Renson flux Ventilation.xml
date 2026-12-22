@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<VirtualInHttp Title="Renson flux+ Ventilation" Comment="" Address="http://username:password@&apos;IPMiniserver&apos;/dev/fsget/user/common/rensonventilation.txt" HintText="" PollingTime="10">
+	<Info templateType="2" minVersion="16000610"/>
+	<VirtualInHttpCmd Title="Breeze" Comment="" Check="\i&quot;breeze&quot;\i\i&quot;enable&quot;:\i\1" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v.1&gt;" HintText="false= 102
+treu = 116"/>
+	<VirtualInHttpCmd Title="Lower limit" Comment="" Check="\i&quot;lower_percent&quot;:\i\v" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v&gt;%" HintText=""/>
+	<VirtualInHttpCmd Title="Upper limit" Comment="" Check="\i&quot;upper_percent&quot;:\i\v" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v&gt;%" HintText=""/>
+	<VirtualInHttpCmd Title="mode" Comment="" Check="\i&quot;mode&quot;:&quot;\i\1" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v.1&gt;" HintText="automatic = 97
+manuel = 109"/>
+	<VirtualInHttpCmd Title="Percentatge set" Comment="" Check="\i&quot;percent&quot;:\i\v" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v&gt;%" HintText=""/>
+	<VirtualInHttpCmd Title="Preset" Comment="" Check="\i&quot;preset&quot;:&quot;\i\s1\1" Signed="true" Analog="true" SourceValLow="0" DestValLow="0" SourceValHigh="100" DestValHigh="100" DefVal="0" MinVal="-10000" MaxVal="10000" Unit="&lt;v.1&gt;" HintText="minimum = 105
+maximum = 97
+unknown = 110"/>
+</VirtualInHttp>

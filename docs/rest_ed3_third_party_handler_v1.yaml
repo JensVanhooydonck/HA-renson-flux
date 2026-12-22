@@ -1,0 +1,366 @@
+openapi: 3.0.0
+servers:
+  - url: "http://localhost"
+info:
+  description: This is the Renson Flux REST third party API Handler.
+  version: "1"
+  title: REST Flux Third Party Handler API
+security:
+  - APISecretAuth: []
+  - APIKeyAuth: []
+paths:
+  /api/v1/thirdparty/ventilation:
+    get:
+      summary: Get the current ventilation mode
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VentilationResponse"
+        "400":
+          $ref: "#/components/responses/ED3RestThirdPartyBadRequest"
+        "401":
+          $ref: "#/components/responses/ED3RestThirdPartyUnauthorized"
+        "500":
+          $ref: "#/components/responses/ED3RestThirdPartyInternalServerError"
+    put:
+      summary: Set the ventilation mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  description: A percent can be provided with manual mode.
+                  properties:
+                    mode:
+                      type: string
+                      enum: [manual]
+                    percent:
+                      type: integer
+                      description: The percentage value for the ventilation mode (should be between limits-> lower_percent, limits-> upper_percent) available in the get call on this endpoint.
+                      minimum: 0
+                      maximum: 100
+                - type: object
+                  description: A preset can be provided with manual mode.
+                  properties:
+                    mode:
+                      type: string
+                      enum: [manual]
+                    preset:
+                      type: string
+                      description: A preset which sets the ventilation of the device to the lower or upper ventilation limits, info available at (limits-> lower_percent, limits-> upper_percent)
+                      enum: [minimum, maximum]
+                - type: object
+                  description: If preset or percent both are provided, their values should be corresponding to each other.
+                  properties:
+                    mode:
+                      type: string
+                      enum: [manual]
+                    preset:
+                      type: string
+                      description: One of minimum or maximum. (limits-> lower_percent, limits-> upper_percent)
+                      enum: [minimum, maximum]
+                    percent:
+                      type: integer
+                      description: The percentage value for the ventilation mode should correspond to the preset.
+                      minimum: 0
+                      maximum: 100
+                - type: object
+                  properties:
+                    mode:
+                      type: string
+                      enum: [automatic]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VentilationResponse"
+        "400":
+          $ref: "#/components/responses/ED3RestThirdPartyBadRequest"
+        "401":
+          $ref: "#/components/responses/ED3RestThirdPartyUnauthorized"
+        "409":
+          $ref: "#/components/responses/ED3RestThirdPartyConflict"
+  /api/v1/thirdparty/global:
+    get:
+      summary: Get device details
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      operational:
+                        type: boolean
+                      error:
+                        type: boolean
+                      filter_warning:
+                        type: boolean
+                      device_details:
+                        type: object
+                        properties:
+                          device_type:
+                            type: string
+                          serial:
+                            type: string
+                          warranty_number:
+                            type: string
+                    description: The main response payload.
+                  errors:
+                    type: array
+                    items: {}
+                    maxItems: 0
+                    description: The errors field must be an empty array when the response is successful.
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+                  acl:
+                    $ref: "#/components/schemas/acl"
+                required:
+                  - meta
+                  - data
+                  - errors
+                  - acl
+        "400":
+          $ref: "#/components/responses/ED3RestThirdPartyBadRequest"
+        "401":
+          $ref: "#/components/responses/ED3RestThirdPartyUnauthorized"
+  /api/v1/thirdparty/sensors:
+    get:
+      summary: Get sensor levels
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      co2:
+                        type: object
+                        properties:
+                          enable:
+                            type: boolean
+                          level:
+                            type: string
+                            enum: [low, medium, high, unknown]
+                      humidity:
+                        type: object
+                        properties:
+                          enable:
+                            type: boolean
+                          level:
+                            type: string
+                            enum:
+                              [
+                                too_low,
+                                medium_low,
+                                normal,
+                                medium_high,
+                                too_high,
+                                unknown,
+                              ]
+                      voc:
+                        type: object
+                        properties:
+                          enable:
+                            type: boolean
+                          level:
+                            type: string
+                            enum: [low, medium, high, unknown]
+                    description: The main response payload.
+                  errors:
+                    type: array
+                    items: {}
+                    maxItems: 0
+                    description: The errors field must be an empty array when the response is successful.
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+                  acl:
+                    $ref: "#/components/schemas/acl"
+                required:
+                  - meta
+                  - data
+                  - errors
+                  - acl
+        "400":
+          $ref: "#/components/responses/ED3RestThirdPartyBadRequest"
+        "401":
+          $ref: "#/components/responses/ED3RestThirdPartyUnauthorized"
+components:
+  #----------------------------------- SECURITY SCHEMES-----------------------------------------------
+  securitySchemes:
+    APIKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    APISecretAuth:
+      type: apiKey
+      in: header
+      name: X-API-Secret
+
+  #--------------------------------------- RESPONSES--------------------------------------------------
+  responses:
+    ED3RestThirdPartyNotFound:
+      description: Not Found - Invalid path, header or body request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SharedErrorResponse"
+    ED3RestThirdPartyConflict:
+      description: Conflict - Device not in correct state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SharedErrorResponse"
+    ED3RestThirdPartyBadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SharedErrorResponse"
+    ED3RestThirdPartyUnauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SharedErrorResponse"
+    ED3RestThirdPartyInternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/SharedErrorResponse"
+
+  #--------------------------------------- SCHEMAS--------------------------------------------------
+  schemas:
+    Meta:
+      type: object
+      description: Metadata for the response.
+      maxProperties: 0
+    acl:
+      nullable: true
+      enum: [null]
+      description: The acl field is always null for us.
+    VentilationResponse:
+      type: object
+      properties:
+        data:
+          oneOf:
+            - type: object
+              properties:
+                mode:
+                  type: string
+                  enum: [automatic]
+                breeze:
+                  type: object
+                  properties:
+                    enable:
+                      type: boolean
+                limits:
+                  type: object
+                  properties:
+                    lower_percent:
+                      type: integer
+                      description: The lower limit for the ventilation
+                      minimum: 0
+                      maximum: 100
+                    upper_percent:
+                      type: integer
+                      description: The upper limit for the ventilation
+                      minimum: 0
+                      maximum: 100
+            - type: object
+              properties:
+                mode:
+                  type: string
+                  enum: [manual]
+                preset:
+                  type: string
+                  enum: [minimum, maximum, other]
+                percent:
+                  type: integer
+                  description: The percentage value for the ventilation mode
+                  minimum: 0
+                  maximum: 100
+                limits:
+                  type: object
+                  properties:
+                    lower_percent:
+                      type: integer
+                      description: The lower limit for the ventilation
+                      minimum: 0
+                      maximum: 100
+                    upper_percent:
+                      type: integer
+                      description: The upper limit for the ventilation
+                      minimum: 0
+                      maximum: 100
+        errors:
+          type: array
+          items: {}
+          maxItems: 0
+          description: The errors field must be an empty array when the response is successful.
+        meta:
+          $ref: "#/components/schemas/Meta"
+        acl:
+          $ref: "#/components/schemas/acl"
+      required:
+        - meta
+        - data
+        - errors
+        - acl
+
+    ErrorModel:
+      type: object
+      description: A list of errors. Must be empty if `data` is present.
+      properties:
+        code:
+          type: string
+          description: A short error code.
+        detail:
+          type: string
+          description: A detailed description of the error.
+        title:
+          type: string
+          description: A short summary of the error.
+        status:
+          type: integer
+          description: The HTTP status code associated with the error.
+    SharedErrorResponse:
+      type: object
+      properties:
+        data:
+          nullable: true
+          enum: [null]
+          description: The data field is always null when errors are populated.
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorModel"
+          minItems: 1
+          description: A list of errors. Must contain at least one error when data is null.
+        meta:
+          $ref: "#/components/schemas/Meta"
+        acl:
+          nullable: true
+          enum: [null]
+          description: The acl field is always null for us.
+      required:
+        - data
+        - errors
+        - meta
+        - acl

@@ -4,18 +4,34 @@ A lightweight, local Home Assistant custom component to monitor and control Rens
 
 ## Features
 
-**Sensors (Updates every 15 minutes or instantly after a command):**
-* **Active Mode & Speed:** Displays the current mode (Automatic or Manual) and the exact live fan percentage.
-* **Summer Breeze:** Indicates if the summer bypass/breeze mode is active.
-* **CO2 Level:** Reads the local CO2 sensor (if installed).
-* **VOC Level:** Reads the local odors/VOC sensor (if installed).
-* **Humidity Level:** Reads the local humidity sensor (if installed).
-* **Ventilation Limits:** Stores the physical lower and upper percentage limits of your unit as hidden attributes.
+All entities belong to one **Renson** device. They update every 60 seconds, and instantly after a command sent from Home Assistant. The Renson API has no push channel, so changes made in the Renson app show up on the next poll.
+
+**Sensors:**
+* **Active Mode** (`sensor.renson_active_mode`): Automatic, Manual, Minimum or Maximum.
+* **Fan Speed** (`sensor.renson_fan_speed`): the fan percentage. The unit only reports it in manual mode.
+* **Breeze Status** (`sensor.renson_breeze_status`): whether the summer bypass (breeze) is active.
+* **CO2 / VOC / Humidity Level**: the unit's air quality readings. They show *Unknown* when a sensor isn't fitted.
+* **Lower / Upper Limit** (diagnostic): the unit's ventilation limits in %.
+
+**Binary sensors:**
+* **Operational**: the unit is running.
+* **Error**: the unit reports an error.
+* **Filter Warning**: the filter needs replacing.
 
 **Controls (Services):**
 * `renson_flux.set_boost`: Set a custom fan percentage (11-100%) and duration.
-* `renson_flux.set_minimum`: Drop the fan to the absolute minimum safe speed for a set duration (great for sleep).
+* `renson_flux.set_minimum`: Drop the fan to the unit's lower limit for a set duration.
+* `renson_flux.set_maximum`: Raise the fan to the unit's upper limit for a set duration.
+* `renson_flux.set_sleep`: Hold a fan percentage for up to 12 hours (resends the command every 120 minutes), then return to automatic.
 * `renson_flux.set_auto`: Instantly cancel all timers and return the unit to automatic demand management.
+
+Services act on every configured Renson unit. A failed command now shows an error in the UI instead of only in the log.
+
+### Upgrading from 1.x
+Entity IDs stay the same, but the states of the original sensors changed:
+* States are now lowercase codes (`high`, `too_high`, `manual`, `active`, …). The UI still shows them as *High*, *Too high*, and so on. Update automations and templates that compare against the old text (`"High"`, `"Too_High"`, `"Manual (40%)"`, `"Not Installed"`).
+* **Active Mode** no longer includes the percentage. Use **Fan Speed** for that.
+* The limit attributes on **Active Mode** were replaced by the **Lower / Upper Limit** sensors.
 
 ---
 
@@ -93,7 +109,9 @@ cards:
     title: 💨 Renson Flux Dashboard
     entities:
       - entity: sensor.renson_active_mode
-        name: Current Mode & Speed
+        name: Current Mode
+      - entity: sensor.renson_fan_speed
+        name: Fan Speed
       - entity: sensor.renson_breeze_status
         name: Summer Breeze
       - entity: sensor.renson_co2_level
@@ -102,3 +120,6 @@ cards:
         name: VOC (Odors)
       - entity: sensor.renson_humidity_level
         name: Humidity
+      - entity: binary_sensor.renson_filter_warning
+        name: Filter
+```
